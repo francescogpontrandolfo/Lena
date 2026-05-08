@@ -17,6 +17,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Feather } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { colors, spacing, typography, borderRadius, shadows } from '../theme';
+import { generateId } from '../services/database';
 import { useStore } from '../store/useStore';
 import Avatar from '../components/Avatar';
 import QuickLogModal from '../components/QuickLogModal';
@@ -74,7 +75,7 @@ export default function OnboardingScreen({ navigation }: Props) {
     setIsAddingFriend(true);
     try {
       const created = await addFriend({
-        id: 'temp',
+        id: generateId(),
         name,
         tier: 'top',
         relationshipType: 'close_friend',

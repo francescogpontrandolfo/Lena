@@ -20,6 +20,7 @@
         "NSContactsUsageDescription": "Lena uses your contacts to help you stay connected with the friends who matter most.",
         "NSPhotoLibraryUsageDescription": "Lena needs access to your photos to set profile pictures for your friends.",
         "NSUserNotificationsUsageDescription": "Lena sends birthday and check-in reminders to help you stay in touch with friends.",
+        "NSPhotoLibraryAddUsageDescription": "Lena needs permission to save photos to your library.",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -36,7 +37,26 @@
     },
     "plugins": [
       "expo-sqlite",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "privacyManifests": {
+              "NSPrivacyAccessedAPITypes": [
+                {
+                  "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+                  "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]
+                },
+                {
+                  "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryFileTimestamp",
+                  "NSPrivacyAccessedAPITypeReasons": ["C617.1"]
+                }
+              ]
+            }
+          }
+        }
+      ]
     ],
     "extra": {
       "eas": {
