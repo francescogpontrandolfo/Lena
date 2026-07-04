@@ -120,6 +120,46 @@ export async function scheduleCustomReminder(
   return identifier;
 }
 
+// Schedule a weekly recurring reminder to catch up with friends
+export async function scheduleWeeklyCatchUpReminder(
+  weekday: number = 1, // 1-7, 1 = Sunday
+  reminderTime: string = '10:00'
+): Promise<string | null> {
+  const hasPermission = await hasNotificationPermission();
+  if (!hasPermission) return null;
+
+  // Cancel any existing weekly digest notification first so we never double-schedule
+  await cancelWeeklyCatchUpReminder();
+
+  const [hours, minutes] = reminderTime.split(':').map(Number);
+
+  const identifier = await Notifications.scheduleNotificationAsync({
+    content: {
+      title: 'Time to catch up!',
+      body: "Take a moment to reach out to the friends you've been meaning to talk to.",
+      data: { type: 'weekly_digest' },
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
+      weekday,
+      hour: hours,
+      minute: minutes,
+    },
+  });
+
+  return identifier;
+}
+
+// Cancel the weekly catch-up reminder
+export async function cancelWeeklyCatchUpReminder(): Promise<void> {
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  for (const notification of scheduled) {
+    if (notification.content.data?.type === 'weekly_digest') {
+      await Notifications.cancelScheduledNotificationAsync(notification.identifier);
+    }
+  }
+}
+
 // Cancel a specific notification
 export async function cancelNotification(identifier: string): Promise<void> {
   await Notifications.cancelScheduledNotificationAsync(identifier);

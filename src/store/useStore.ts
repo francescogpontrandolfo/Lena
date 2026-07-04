@@ -68,7 +68,11 @@ export const useStore = create<LenaStore>((set, get) => ({
       setTimeout(async () => {
         try {
           const { syncAllContacts, hasContactsPermission } = await import('../services/contacts');
-          const { scheduleBirthdayNotificationsForAll } = await import('../services/notifications');
+          const {
+            scheduleBirthdayNotificationsForAll,
+            scheduleWeeklyCatchUpReminder,
+            cancelWeeklyCatchUpReminder,
+          } = await import('../services/notifications');
           const hasPermission = await hasContactsPermission();
 
           if (hasPermission) {
@@ -88,6 +92,14 @@ export const useStore = create<LenaStore>((set, get) => ({
             get().settings.birthdayReminderTime
           );
           console.log(`Birthday notifications: ${scheduled} scheduled, ${skipped} skipped`);
+
+          // Schedule (or cancel) the weekly catch-up reminder based on settings
+          const { weeklyDigestEnabled, weeklyDigestWeekday, weeklyDigestTime } = get().settings;
+          if (weeklyDigestEnabled) {
+            await scheduleWeeklyCatchUpReminder(weeklyDigestWeekday, weeklyDigestTime);
+          } else {
+            await cancelWeeklyCatchUpReminder();
+          }
         } catch (error) {
           console.error('Background contact sync failed:', error);
         }
@@ -217,6 +229,23 @@ export const useStore = create<LenaStore>((set, get) => ({
       set(state => ({
         settings: { ...state.settings, ...newSettings },
       }));
+
+      // Reschedule the weekly catch-up reminder if any relevant setting changed
+      if (
+        'weeklyDigestEnabled' in newSettings ||
+        'weeklyDigestWeekday' in newSettings ||
+        'weeklyDigestTime' in newSettings
+      ) {
+        const { scheduleWeeklyCatchUpReminder, cancelWeeklyCatchUpReminder } = await import(
+          '../services/notifications'
+        );
+        const { weeklyDigestEnabled, weeklyDigestWeekday, weeklyDigestTime } = get().settings;
+        if (weeklyDigestEnabled) {
+          await scheduleWeeklyCatchUpReminder(weeklyDigestWeekday, weeklyDigestTime);
+        } else {
+          await cancelWeeklyCatchUpReminder();
+        }
+      }
     } catch (error) {
       console.error('Failed to update settings:', error);
       throw error;

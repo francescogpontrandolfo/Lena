@@ -81,6 +81,9 @@ export interface Settings {
   dailyReminderTime: string;      // HH:mm format for check-in reminders
   tierFrequencies: Record<FriendTier, number>; // days per tier
   checkInReminderEnabled: boolean;
+  weeklyDigestEnabled: boolean;
+  weeklyDigestWeekday: number;    // 1-7, 1 = Sunday (expo-notifications convention)
+  weeklyDigestTime: string;       // HH:mm format
   hasCompletedOnboarding: boolean;
 }
 
@@ -90,7 +93,21 @@ export const DEFAULT_SETTINGS: Settings = {
   dailyReminderTime: '10:00',
   tierFrequencies: { top: 14, close: 14, cordialities: 14, other: 14 },
   checkInReminderEnabled: true,
+  weeklyDigestEnabled: false,
+  weeklyDigestWeekday: 1, // Sunday
+  weeklyDigestTime: '10:00',
   hasCompletedOnboarding: false,
+};
+
+// Weekday labels (expo-notifications convention: 1 = Sunday ... 7 = Saturday)
+export const WEEKDAY_LABELS: Record<number, string> = {
+  1: 'Sunday',
+  2: 'Monday',
+  3: 'Tuesday',
+  4: 'Wednesday',
+  5: 'Thursday',
+  6: 'Friday',
+  7: 'Saturday',
 };
 
 // Relationship type display labels
